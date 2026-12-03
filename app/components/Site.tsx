@@ -38,7 +38,7 @@ export function SiteFooter() {
 }
 
 export function SiteFrame({ children }: { children: ReactNode }) {
-  return <div className='flex min-h-dvh flex-col bg-white font-sans text-stone-800'>
+  return <div className='flex min-h-dvh flex-col bg-purple-100 font-sans text-stone-800'>
     <SiteHeader />
     <div className='flex-1'>{children}</div>
     <SiteFooter />
