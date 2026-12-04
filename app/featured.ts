@@ -1,8 +1,8 @@
 // The homepage's featured park and hike: from a hand-picked list of
-// showcase parks, the one nearest the visitor (Cloudflare's guess at where
-// they are) if one is close, else the day's; and that park's best moderate
-// hike. Read from the live routes build, as the hike pages are, so the
-// counts and routes are always the current ones.
+// showcase parks, the day's (see chooseShowcase: parks near the visitor,
+// by Cloudflare's guess at where they are, on alternate days); and that
+// park's best moderate hike. Read from the live routes build, as the hike
+// pages are, so the counts and routes are always the current ones.
 import { TILES_ROOT } from '~/build';
 import { hikeEntries, hikesPath, indexUrl, parkDoc, parkReports, regionsUrl, type BundleIndex, type Regions, type Route } from '~/hikes';
 import { parkHikes, picks, timeLabel, type Difficulty } from '~/park';
@@ -141,6 +141,21 @@ const thin = (line: [number, number][], n: number) => {
   return line.filter((_, i) => i % step === 0 || i === line.length - 1);
 };
 
+// The showcase park to feature on `day` for a visitor at `at` ([lon, lat],
+// if known), and whether it's near them. With showcase parks within NEAR_KM,
+// days alternate between those nearby parks, in turn, nearest first, and the
+// rotation through all of them; with none, it's the rotation every day.
+export function chooseShowcase<P extends { mid: [number, number] }>(parks: P[], at: [number, number] | null, day: number): { park: P; near: boolean } {
+  const wrap = (i: number, n: number) => ((i % n) + n) % n;
+  const dist = (p: P) => (at ? km(at, p.mid) : Infinity);
+  const nearby = parks.filter((p) => dist(p) <= NEAR_KM).sort((a, b) => dist(a) - dist(b));
+  if (!nearby.length) return { park: parks[wrap(day, parks.length)], near: false };
+  const turn = Math.floor(day / 2);
+  if (wrap(day, 2) === 0) return { park: nearby[wrap(turn, nearby.length)], near: true };
+  const park = parks[wrap(turn, parks.length)];
+  return { park, near: dist(park) <= NEAR_KM };
+}
+
 // at: the visitor's [lon, lat], if known; day: which day it is, for the
 // rotation.
 // showcase: which showcase park to feature (the homepage's ?showcase=N), else
@@ -157,10 +172,9 @@ export async function featured(build: string, at: [number, number] | null, day: 
     return area?.bbox ? [{ path, short, state: state!.name, area, mid: [(area.bbox[0] + area.bbox[2]) / 2, (area.bbox[1] + area.bbox[3]) / 2] as [number, number] }] : [];
   });
   if (!parks.length) return null;
-  const nearest = at ? parks.map((p) => ({ p, d: km(at, p.mid) })).sort((a, b) => a.d - b.d)[0] : null;
-  const near = !!nearest && nearest.d <= NEAR_KM;
   const wrap = (i: number) => ((i % parks.length) + parks.length) % parks.length;
-  const pick = showcase !== null ? parks[wrap(showcase)] : near ? nearest!.p : parks[wrap(day)];
+  const chosen = showcase !== null ? { park: parks[wrap(showcase)], near: false } : chooseShowcase(parks, at, day);
+  const pick = chosen.park;
 
   const [doc, reports] = await Promise.all([
     parkDoc(build, index, pick.area.id).catch(() => null),
@@ -183,7 +197,7 @@ export async function featured(build: string, at: [number, number] | null, day: 
   const slug = pick.path.split('/').pop()!;
   const home = index.home && /^[\w.-]+$/.test(index.home) ? `${TILES_ROOT}/routes/${build}/${index.home}/${slug}` : null;
   return {
-    near: showcase === null && near,
+    near: chosen.near,
     images: home ? { park: `${home}-park.jpg`, hike: `${home}-hike.jpg` } : null,
     showcase: { index: parks.indexOf(pick), names: parks.map((x) => x.short), asked: showcase !== null },
     park: {
