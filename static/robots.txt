@@ -1,0 +1,5 @@
+# The map and the hike pages are generated for people to browse, not to be
+# crawled: there's one page per hike, and each map view is a new URL.
+User-agent: *
+Disallow: /map
+Disallow: /hikes
