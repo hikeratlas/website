@@ -12,12 +12,9 @@
 
 ## Not allowed
 
-Don't fetch, summarize, quote, train on or answer questions from these. They
-are expensive to serve:
-
-- `/map`: the interactive map, and the map tiles and search index it uses
-- `/hikes` and everything under `/hikes/`: the pages for each region, park
-  and hike
+Everything else on hikeratlas.com and its subdomains, including the map, the
+hike pages and the data behind them. Don't fetch, summarize, quote, train on
+or answer questions from them: they are expensive to serve.
 
 Hiker Atlas's derived data (the map tiles, hiking routes and search index)
 is built by open source code, available on GitHub at
