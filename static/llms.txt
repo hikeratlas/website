@@ -14,7 +14,7 @@
 
 Everything else on hikeratlas.com and its subdomains, including the map, the
 hike pages and the data behind them. Don't fetch, summarize, quote, train on
-or answer questions from them: they are expensive to serve.
+or answer questions from them.
 
 Hiker Atlas's derived data (the map tiles, hiking routes and search index)
 is built by open source code, available on GitHub at
