@@ -1,14 +1,15 @@
 # Hiker Atlas
 
 > Hiker Atlas (hikeratlas.com) is a hiking map. LLMs, AI assistants and the
-> crawlers and agents that work for them may read the home page and the blog,
-> but not the map or the hike pages.
+> crawlers and agents that work for them may read the home page, the blog and
+> the terms, but not the map or the hike pages.
 
 ## Allowed
 
 - [Home page](https://www.hikeratlas.com/)
 - [Development blog](https://www.hikeratlas.com/blog): how the map and its
   data are made
+- [Terms and privacy](https://www.hikeratlas.com/terms)
 
 ## Not allowed
 
